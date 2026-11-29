@@ -14,7 +14,7 @@ R35=[(1000,1.5),(1500,1.7),(1800,2.5),(2300,2.7),(3000,3.0),(1e9,3.6)]
 R5=[(1000,3.0),(1500,3.2),(1800,3.5),(2300,4.8),(3000,5.0),(1e9,5.7)]
 U3=[(8500,.54,2.5),(16700,.48,3.5),(42300,.48,5.5),(84500,.48,7.5),(169000,.48,15),(1e9,.48,20)]
 rate=lambda t,cc: next(r for m,r in t if cc<=m)
-KEEP_CUSTOMS={'Hyundai-ix25-TOP-2020-red-19116km','BYD-Yuan-UP-401KM-Vital-2024-grey','BYD-Yuan-UP-401KM-Vital-2024-light-green'}
+KEEP_CUSTOMS={'Hyundai-ix25-TOP-2020-red-19116km','BYD-Yuan-UP-401KM-Vital-2024-grey','BYD-Yuan-UP-401KM-Vital-2024-light-green','Audi-Q2L-35-TFSI-Fashion-Dynamic-2022-white-22000km'}
 def fee_for(value, fallback):
     if 450000<=value<=1200000: return 4924
     if 1200000<value<=2700000: return 13541

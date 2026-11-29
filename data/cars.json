@@ -11583,11 +11583,11 @@
     "color": "белый",
     "calc": {
       "marketLocal": 127000,
-      "customs": 238158,
+      "customs": 233640,
       "commission": 50000,
       "docs": 100000
     },
-    "price": 2160528,
+    "price": 2156010,
     "photos": [
       "images/cars/Audi-Q2L-35-TFSI-Fashion-Dynamic-2022-white-22000km/Audi-Q2L-35-TFSI-Fashion-Dynamic-2022-white-22000km-1.webp",
       "images/cars/Audi-Q2L-35-TFSI-Fashion-Dynamic-2022-white-22000km/Audi-Q2L-35-TFSI-Fashion-Dynamic-2022-white-22000km-2.webp",
@@ -11607,7 +11607,7 @@
       "auction": 1596390,
       "domestic": 175980,
       "delivery": 0,
-      "customs": 238158,
+      "customs": 233640,
       "docs": 100000,
       "commission": 50000
     },
