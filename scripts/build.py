@@ -738,8 +738,8 @@ def build_katalog():
         if not lst: continue
         lo, hi = lst[0]["price"], lst[-1]["price"]
         brands = sorted({c["brand"] for c in lst})
-        intro = (f"Все автомобили из {gen} в наличии и под заказ: {len(lst)} машин от {fmt_price(lo)} до {fmt_price(hi)} под ключ до Владивостока. "
-                 f"Среди марок: {', '.join(brands[:12])}. У каждой машины фото, пробег, раскладка цены и страховая история. "
+        intro = (f"Каталог автомобилей из {gen}: {len(lst)} машин от {fmt_price(lo)} до {fmt_price(hi)} под ключ до Владивостока. "
+                 f"Среди марок: {', '.join(brands[:12])}. У каждой машины фото, пробег и раскладка цены. Лоты быстро продаются, наличие подтверждаем перед выкупом. "
                  f"Автомобили из {gen} идут с {wheel}, доставка 14–28 дней.")
         body = f'<div class="kg">{"".join(_kat_card(c) for c in lst)}</div>'
         title = f"Авто из {gen} под ключ: {len(lst)} {_plural(len(lst), 'машина', 'машины', 'машин')} в каталоге"
@@ -755,10 +755,68 @@ def build_katalog():
     total = sum(v[0] for v in cnt.values())
     intro = f"{total} автомобилей из Японии, Кореи и Китая под ключ до Владивостока. Выберите страну или откройте подборки: фото, пробег, цена и раскладка у каждой машины."
     open("katalog/index.html", "w", encoding="utf-8").write(_kat_page("index", f"Каталог авто из Азии под ключ: {total} {_plural(total, 'машина', 'машины', 'машин')}", f"Каталог POWER Car: {total} автомобилей из Японии, Кореи и Китая под ключ. Фото, цены, пробег, раскладка расходов.",
-        f"Каталог автомобилей из Азии: {total} в наличии", intro, parts, [("Главная", ""), ("Каталог", "katalog/")], itemlist(allc, "Каталог автомобилей из Азии")))
+        f"Каталог автомобилей из Азии: {total} в каталоге", intro, parts, [("Главная", ""), ("Каталог", "katalog/")], itemlist(allc, "Каталог автомобилей из Азии")))
     return total
 
 KATALOG_TOTAL = build_katalog()
+
+# ---------------------------------------------------------------- ХАБ «АВТО ИЗ КОРЕИ»
+def build_korea_hub():
+    """Заполняет статичные блоки avto-iz-korei.html из cars.json (поисковики не должны ждать JavaScript)."""
+    allk = [c for c in cars if c.get("country") == "Korea" and c.get("type", "auto") == "auto" and c.get("photos")]
+    live = [c for c in allk if not c.get("lotSold")]
+    if not live: return
+    by_price = sorted(allk, key=lambda c: c["price"])
+    n, lo, hi = len(allk), by_price[0]["price"], by_price[-1]["price"]
+    name = lambda c: f'{c["brand"]} {c["model"]} {c["year"]}'
+    a = lambda c: f'<a href="/auto/{slugify(c["id"])}.html">{html.escape(name(c))}</a>'
+    brands = {}
+    for c in allk: brands[c["brand"]] = brands.get(c["brand"], 0) + 1
+    top = ", ".join(f"{b} ({k})" for b, k in sorted(brands.items(), key=lambda x: -x[1])[:6])
+    intro = (f'<p>В каталоге {n} {_plural(n, "машина", "машины", "машин")} из Кореи: от {fmt_price(lo)} до {fmt_price(hi)} под ключ до Владивостока. '
+             f'Больше всего: {html.escape(top)}. Объявления на Encar быстро уходят, поэтому наличие подтверждаем перед выкупом.</p>')
+    fresh = sorted([c for c in live if c["price"] <= 3500000], key=lambda c: (-(c.get("year") or 0), c["price"]))[:6]
+    cards = ""
+    for c in fresh:
+        meta = "".join(f'<span class="car-meta-item">{html.escape(str(x))}</span>' for x in
+                       (c.get("year"), f'{int(c["mileage"]):,} км'.replace(",", " ") if c.get("mileage") else None, c.get("transmission")) if x)
+        cards += (f'<article class="car-card"><div class="car-img"><img src="{_thumb(c["photos"][0])}" alt="{html.escape(name(c))} из Кореи" loading="lazy" width="320" height="240"></div>'
+                  f'<div class="car-body"><div class="car-title">{html.escape(c["brand"] + " " + c["model"])}</div><div class="car-meta">{meta}</div>'
+                  f'<div class="car-price-row"><span class="car-price">{fmt_price(c["price"])}</span></div>'
+                  f'<div class="car-actions"><a class="btn btn-primary" href="/auto/{slugify(c["id"])}.html">Подробнее</a></div></div></article>')
+    rows = ""
+    prev = 0
+    for lim, label in ((1600000, "до 1,6 млн ₽"), (2000000, "1,6–2 млн ₽"), (2500000, "2–2,5 млн ₽"), (4000000, "2,5–4 млн ₽"), (10**10, "дороже 4 млн ₽")):
+        group = sorted([c for c in live if prev < c["price"] <= lim], key=lambda c: c["price"]); prev = lim
+        if group:
+            rows += f'<tr><td style="padding:12px 14px;white-space:nowrap;vertical-align:top"><b>{label}</b></td><td style="padding:12px 14px">{len(group)}: {", ".join(a(c) for c in group[:4])}</td></tr>'
+    bands = (f'<div style="margin-top:32px"><h3 style="margin-bottom:12px">Что есть по бюджетам</h3>'
+             f'<table style="width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r-sm);overflow:hidden;font-size:.95rem">{rows}</table>'
+             f'<p style="margin-top:14px;color:var(--text-muted)">Читайте: <a href="/articles/chto-privezti-iz-korei-do-1-5-mln.html">что привезти из Кореи до 1,5 млн ₽</a>, '
+             f'<a href="/articles/dostavka-avto-iz-korei-v-moskvu-2026.html">доставка из Кореи в Москву</a>, '
+             f'<a href="/articles/korean-car-vin-code-proverka-encar.html">проверка по VIN на Encar</a>, '
+             f'<a href="/kalkulyator-rastamozhki.html">калькулятор растаможки</a>.</p></div>')
+    budget = sorted([c for c in live if c["price"] <= 1600000], key=lambda c: c["price"])
+    faq = [
+        ("Что такое Encar?", "Encar (encar.com) — корейская площадка объявлений о продаже автомобилей. Там смотрим фото, пробег, список опций и страховую историю, если продавец её открыл.",
+         'Encar (encar.com) — корейская площадка объявлений о продаже автомобилей. Там смотрим фото, пробег, список опций и страховую историю, если продавец её открыл. Как проверить машину самому — в <a href="/articles/korean-car-vin-code-proverka-encar.html">статье про VIN</a>.'),
+        ("Как проверить пробег и историю машины?", "Смотрим страховую историю в Корее и проверяем машину на диагностике до выкупа. Отсутствие записей о выплатах не гарантирует, что аварий не было.", None),
+        ("Сколько ждать машину из Кореи?", "Ориентир под ключ — 25–40 дней. Срок зависит от выкупа, рейса и таможни, доставка автовозом до вашего города считается отдельно.", None),
+        ("Из чего складывается цена под ключ?", "Стоимость машины в Корее, логистика до Владивостока, таможенные платежи и утильсбор, оформление документов и комиссия POWER Car. Банк может взять свою комиссию за международный перевод.", None),
+    ]
+    if budget:
+        k = len(budget); c = budget[0]
+        text = f'Сейчас в подборке {k} {_plural(k, "вариант", "варианта", "вариантов")} до 1,6 млн ₽ под ключ, самый доступный — {name(c)} за {fmt_price(c["price"])}.'
+        faq.append(("Что из Кореи укладывается в 1,5–1,6 млн ₽?", text, html.escape(text) + ' <a href="/articles/chto-privezti-iz-korei-do-1-5-mln.html">Вся подборка</a>.'))
+    faq_html = "".join(f'<details class="faq-item"><summary>{html.escape(q)}<span class="faq-chev"></span></summary><div class="faq-content">{rich or html.escape(t)}</div></details>' for q, t, rich in faq)
+    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": t}} for q, t, _ in faq]}
+    page = read("avto-iz-korei.html")
+    for key, val in (("COUNT", str(n)), ("INTRO", intro), ("CARS", cards), ("BANDS", bands), ("FAQ", faq_html),
+                     ("LD", f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>')):
+        page = re.sub(f"<!--KR:{key}-->.*?<!--/KR:{key}-->", lambda m: f"<!--KR:{key}-->{val}<!--/KR:{key}-->", page, count=1, flags=re.S)
+    with open("avto-iz-korei.html", "w", encoding="utf-8") as f: f.write(page)
+
+build_korea_hub()
 
 # sitemap
 def u(loc, pri, freq):
