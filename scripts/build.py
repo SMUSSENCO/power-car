@@ -769,7 +769,7 @@ def build_korea_hub():
     by_price = sorted(allk, key=lambda c: c["price"])
     n, lo, hi = len(allk), by_price[0]["price"], by_price[-1]["price"]
     name = lambda c: f'{c["brand"]} {c["model"]} {c["year"]}'
-    a = lambda c: f'<a href="/auto/{slugify(c["id"])}.html">{html.escape(name(c))}</a>'
+    a = lambda c: f'<a href="/auto/{slugify(c["id"])}.html" style="color:var(--accent-2)">{html.escape(name(c))}</a>'
     brands = {}
     for c in allk: brands[c["brand"]] = brands.get(c["brand"], 0) + 1
     top = ", ".join(f"{b} ({k})" for b, k in sorted(brands.items(), key=lambda x: -x[1])[:6])
@@ -790,7 +790,7 @@ def build_korea_hub():
         group = sorted([c for c in live if prev < c["price"] <= lim], key=lambda c: c["price"]); prev = lim
         if group:
             rows += f'<tr><td style="padding:12px 14px;white-space:nowrap;vertical-align:top"><b>{label}</b></td><td style="padding:12px 14px">{len(group)}: {", ".join(a(c) for c in group[:4])}</td></tr>'
-    bands = (f'<div style="margin-top:32px"><h3 style="margin-bottom:12px">Что есть по бюджетам</h3>'
+    bands = (f'<div style="margin-top:32px"><h3 style="margin-bottom:6px">Что есть по бюджетам</h3><p style="margin-bottom:12px;color:var(--text-muted);font-size:.9rem">Без лотов, которые на Encar уже проданы или забронированы.</p>'
              f'<table style="width:100%;border-collapse:collapse;background:var(--surface);border-radius:var(--r-sm);overflow:hidden;font-size:.95rem">{rows}</table>'
              f'<p style="margin-top:14px;color:var(--text-muted)">Читайте: <a href="/articles/chto-privezti-iz-korei-do-1-5-mln.html">что привезти из Кореи до 1,5 млн ₽</a>, '
              f'<a href="/articles/dostavka-avto-iz-korei-v-moskvu-2026.html">доставка из Кореи в Москву</a>, '
